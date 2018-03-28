@@ -5,6 +5,7 @@ param (
     [string]$pdf,
     [string]$bib,
     [string]$csl,
+    [string]$resourcePath,
     [switch]$embedfonts,
     [switch]$counters
 )
@@ -43,6 +44,10 @@ if (-not [string]::IsNullOrEmpty($csl))
   $csl = [System.IO.Path]::GetFullPath($csl)
 }
 
+if ([string]::IsNullOrEmpty($resourcePath)) {
+  $resourcePath = Split-Path -parent $MyInvocation.MyCommand.Definition
+}
+
 if (-not [string]::IsNullOrEmpty($pdf))
 {
   $pdf = [System.IO.Path]::GetFullPath($pdf)
@@ -53,12 +58,12 @@ $tempdocx = [System.IO.Path]::GetTempFilename() + ".docx"
 if ([string]::IsNullOrEmpty($csl) -and [string]::IsNullOrEmpty($bib))
 {
   write-host "Executing Pandoc..."
-  &$exe $md -o $tempdocx  --filter pandoc-crossref  --filter pandoc-citeproc --reference-doc $template
+  &$exe $md -o $tempdocx --resource-path $resourcePath --filter pandoc-crossref  --filter pandoc-citeproc --reference-doc $template
 }
 elseif ((-not [string]::IsNullOrEmpty($csl)) -and (-not [string]::IsNullOrEmpty($bib)))
 {
   write-host "Executing Pandoc..."
-  &$exe $md -o $tempdocx  --filter pandoc-crossref  --filter pandoc-citeproc --reference-doc $template --bibliography $bib --csl $csl
+  &$exe $md -o $tempdocx --resource-path $resourcePath --filter pandoc-crossref  --filter pandoc-citeproc --reference-doc $template --bibliography $bib --csl $csl
 }
 else
 {
